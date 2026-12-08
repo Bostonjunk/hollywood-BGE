@@ -11,6 +11,14 @@ A drop-in replacement for Dustin Kirkland's launcher script (`bin/hollywood`). D
 * **Modern `tmux` Compatibility:** Uses `-l 50%` split sizing and explicit session dimensions for full compatibility with `tmux 3.4+` (Ubuntu 24.04) as well as Raspberry Pi OS.
 
 ## Prerequisites
+Each script inside `lib/hollywood/` is a small wrapper that invokes standard Linux CLI programs.
+If a specific utility isn't installed on your Raspberry Pi, that widget will simply fail silently or show a brief "command not found" message until the next rotation.
+
+**Common Widget Dependencies to Install on Raspberry Pi OS**
+To make sure all remaining widgets in lib/hollywood/ render properly, ensure these packages are installed:
+```bash
+sudo apt install apg atop bmon cmatrix ccze hollywood-wallpapers htop iotop speedometer tree
+```
 * `tmux` (or `byobu`) installed:
   ```bash
   sudo apt install tmux
