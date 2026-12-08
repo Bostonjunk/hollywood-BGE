@@ -79,6 +79,3 @@ By default, `mplayer`, `jp2a`, and `figlet` are excluded from rotation (personal
 ```bash
 EXCLUDE_WIDGETS=("mplayer" "jp2a" "figlet")
 ```
-
-## License
-Compatible with the upstream [Apache License 2.0](https://apache.org) used by `hollywood`.
