@@ -1,116 +1,76 @@
-# hollywood
+# Hollywood (Balanced Grid Edition)
 
-Fill your console with Hollywood melodrama technobabble.
+A drop-in replacement for Dustin Kirkland's launcher script (`bin/hollywood`). Designed for Raspberry Pi and modern Linux terminals, it keeps the original `/lib/hollywood` widget directory and CLI flags while fixing tiny pane errors, runaway CPU load, and orphaned background processes.
 
-This utility splits your terminal into multiple panes of genuine technobabble, perfectly suitable for any Hollywood geek melodrama.  It is particularly suitable on any number of computer consoles in the background of any excellent schlock technothriller.
+## What's Improved Over the Original
+* **Balanced Screen Geometry:** Replaces random recursive splits with a structured 2x2 grid and randomized quadrant subdivisions (`2`, `4`, `6`, or `8` panes), eliminating unreadable slivers and *"needs more lines"* widget errors.
+* **Smart CPU Scaling:** Automatically sets pane count to `2 × CPU cores` (capped at `8` panes max) to prevent screen crowding and high thermal load.
+* **Automatic CPU & I/O Throttling:** Runs widgets with `nice -n 19` and `ionice -c 3`, and automatically caps each widget's process tree to `15%` CPU if `cpulimit` is installed.
+* **Clean Process Tree Teardown:** Isolates every widget in its own process group (`setsid`) and terminates the entire process tree on every redraw and exit—preventing child programs (`cc1`, `openssl`, `apg`, `cmatrix`, etc.) from pegging your CPU in the background after quitting.
+* **Zero-Prefix Hotkeys:** Press `r` to re-randomize the grid immediately or `q` to quit cleanly without needing `tmux`/`byobu` prefix keys.
+* **Modern `tmux` Compatibility:** Uses `-l 50%` split sizing and explicit session dimensions for full compatibility with `tmux 3.4+` (Ubuntu 24.04) as well as Raspberry Pi OS.
 
-For more information, visit [hollywood.computer](https://a.hollywood.computer/).
+## Prerequisites
+* `tmux` (or `byobu`) installed:
+  ```bash
+  sudo apt install tmux
+  ```
+* *(Optional, Recommended)* `cpulimit` to enforce per-widget CPU caps:
+  ```bash
+  sudo apt install cpulimit
+  ```
+* The standard `lib/hollywood/` widget directory located one level above `bin/hollywood` (matching the upstream repository layout).
 
-## Quick Start
+## Installation
 
-Run in Docker (no installation needed):
-
+### Option 1: Drop into a Cloned `hollywood` Repository
+Replace `bin/hollywood` in your local copy of the repository and make it executable:
 ```bash
-docker run -it --rm cgr.dev/chainguard/hollywood
+chmod +x bin/hollywood
+./bin/hollywood
 ```
 
-Install on Ubuntu/Debian:
-
+### Option 2: Replace a System-Wide Installation
+If you already have the `hollywood` package installed via `apt`:
 ```bash
-sudo apt install hollywood
+sudo cp bin/hollywood /usr/bin/hollywood
+sudo chmod +x /usr/bin/hollywood
+hollywood
 ```
 
-Install on [Chainguard OS](https://www.chainguard.dev/chainguard-os) (Wolfi):
+## Usage & Options
 
+| Flag | Description | Default |
+| :--- | :--- | :--- |
+| `-d`, `--delay <sec>` | Seconds between automatic layout and widget rotations | `10` |
+| `-s`, `--splits <2\|4\|6\|8>` | Number of balanced panes (`2`, `4`, `6`, or `8`) | `2 × CPU cores` (max `8`) |
+| `-c`, `--cpu-limit <pct>` | Max CPU % per widget if `cpulimit` is installed (`0` to disable) | `15` |
+| `-b`, `--byobu` | Launch via `byobu-tmux` instead of standard `tmux` | `false` |
+| `-h`, `--help` | Display help message | — |
+
+### Examples
+* **Default run (auto-scales panes to CPU cores, 15% CPU cap per widget):**
+  ```bash
+  ./bin/hollywood
+  ```
+* **7-inch Raspberry Pi screen (6 panes, 10% CPU cap per widget, 15s rotation):**
+  ```bash
+  ./bin/hollywood -s 6 -c 10 -d 15
+  ```
+* **Launch using Byobu:**
+  ```bash
+  ./bin/hollywood -b
+  ```
+
+## Controls (While Running)
+* **`r`** — Immediately re-randomize the pane layout and active widgets.
+* **`q`** — Quit immediately, terminate all widget process groups, and close the session.
+
+## Customization
+By default, `mplayer`, `jp2a`, and `figlet` are excluded from rotation (personal preference). To adjust which widgets are skipped, edit the `EXCLUDE_WIDGETS` array at the top of `bin/hollywood`:
 ```bash
-apk add hollywood
+EXCLUDE_WIDGETS=("mplayer" "jp2a" "figlet")
 ```
-
-## Usage
-
-```bash
-hollywood                          # run with defaults
-hollywood -s 5                     # limit to 5 splits
-hollywood -d 30                    # rearrange panes every 30 seconds
-hollywood -s 8 -d 15               # combine options
-```
-
-Press `Ctrl-C` to quit.
-
-## Samples
-
-- [YouTube stream](https://www.youtube.com/watch?v=18RSYZa58FE)
-- [MP4 download](https://drive.google.com/uc?id=1PK4IKYw_5R9D4BQEepmNmCbiWqSq4nks&export=download) (suitable as a Zoom/Meet background)
-
-## As Seen On
-
-Hollywood has been spotted in the wild on television, in commercials, and across the internet:
-
-- [NBC News](https://www.nbcnews.com/tech/security/americans-are-getting-freaked-out-about-doing-stuff-internet-n574661)
-- [CNBC](https://www.cnbc.com/video/2020/06/17/cnbcs-disruptor-50-attabotics.html)
-- [Saturday Night Live](https://www.nbc.com/saturday-night-live/video/mr-robot/3108917)
-- [Netflix "Unit 42"](https://www.netflix.com/title/81027195)
-- [Yahoo Finance](https://finance.yahoo.com/news/mother-data-breaches-26-billion-173012707.html)
-- [Full Frontal with Samantha Bee](https://www.youtube.com/watch?v=C8AxAvh3-ck&t=54)
-- [Map Men](https://www.youtube.com/watch?v=yTyX_EJQOIU&t=323)
-- [Spy Ninjas](https://www.youtube.com/watch?v=JM9u9ehNscI&ab_channel=PROJECTZORGO-SPYNINJAHacker&t=43)
-- [Experian](https://www.youtube.com/watch?v=vBEKs_Priu0)
-- [SentinelOne](https://twitter.com/DustinKirkland/status/1303879028886175745)
-- [SUSE parody music video](https://www.youtube.com/watch?v=b0tsZB_LEQk)
-- DEFCON music channel
-- [Texas A&M Foundation magazine](https://www.txamfoundation.com/Spring-2019/Cover-Feature.aspx)
-
-## Widgets
-
-Hollywood includes 20 visual widgets that are randomly selected and arranged:
-
-| Widget | Description |
-|--------|-------------|
-| `apg` | Random password generation |
-| `atop` | Advanced system monitor |
-| `bat` | Syntax-highlighted source code |
-| `bmon` | Network bandwidth monitor |
-| `cmatrix` | Matrix-style digital rain |
-| `code` | Colorized source code display |
-| `errno` | Scrolling error code definitions |
-| `figlet` | Large ASCII text banners |
-| `hexdump` | Hex dump of binary files |
-| `htop` | Interactive process viewer |
-| `jp2a` | JPEG to ASCII art conversion |
-| `logs` | Colorized system log files |
-| `man` | Random colorized man pages |
-| `map` | World map in ASCII art |
-| `mplayer` | Video to ASCII art animation |
-| `pv` | Data transfer progress bars |
-| `speedometer` | Network traffic graphs |
-| `sshart` | SSH key fingerprint art |
-| `stat` | File and device statistics |
-| `tree` | Directory tree visualization |
-
-## Security Note
-
-Some widgets display real system information (processes, logs, network stats, file system details) that could be sensitive.  For demonstrations or presentations, consider running in a container:
-
-```bash
-docker run -it --rm cgr.dev/chainguard/hollywood
-```
-
-## Contributing
-
-Widget design rules:
-
-- Must work as a non-root user
-- Must display information indefinitely
-- Must not exhaust memory or overload the system
-- Must not be too egregious with I/O
-- Must not require outbound internet access
-
-## Packages
-
-- [Source code](https://github.com/dustinkirkland/hollywood)
-- [Ubuntu](http://pad.lv/u/hollywood)
-- [Debian](https://packages.qa.debian.org/h/hollywood.html)
 
 ## License
-
-Apache-2.0.  See the [LICENSE](LICENSE) file or [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Compatible with the upstream [Apache License 2.0](https://apache.org) used by `hollywood`.
